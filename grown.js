@@ -1,11 +1,11 @@
 'use strict';
 // The grown-ups' page: the name, voice recordings and a few settings.
 const LETTERS = {
-  a: 'a, as in ant', b: 'a short b, as in bat. Try not to say "buh"', c: 'a short c, as in cat', d: 'a short d, as in dog', e: 'e, as in elephant', f: 'ffff, as in fox', g: 'a short g, as in goat', h: 'a breathy h, as in hen', i: 'i, as in insect',
-  j: 'j, as in jam', k: 'the same sound as c, as in koala', l: 'llll, as in lion', m: 'mmmm, as in monkey', n: 'nnnn, as in nose', o: 'o, as in octopus', p: 'a short p, as in pig', q: 'kw, as in queen', r: 'rrrr, as in rabbit', s: 'ssss, as in snake',
+  a: 'a, as in ant', b: 'a short b, as in bat. Try not to say "buh"', c: 'a short c, as in cat', d: 'a short d, as in dog', e: 'e, as in elephant', f: 'ffff, as in fox', g: 'a short g, as in goat', h: 'a breathy h, as in hen', i: 'i, as in igloo',
+  j: 'j, as in jam', k: 'the same sound as c, as in koala', l: 'llll, as in lion', m: 'mmmm, as in monkey', n: 'nnnn, as in net', o: 'o, as in octopus', p: 'a short p, as in pig', q: 'kw, as in queen', r: 'rrrr, as in robot', s: 'ssss, as in snake',
   t: 'a short t, as in tiger', u: 'u, as in umbrella', v: 'vvvv, as in van', w: 'w, as in wombat', x: 'ks, as in the end of fox', y: 'y, as in yak', z: 'zzzz, as in zebra',
 };
-const LINES = [['name', 'The name'], ['p:name', 'Can you make your name?'], ['p:find', 'Can you find the one that starts with…'], ['p:make', 'Can you make…'], ['p:yes', 'Yes!'], ['p:did', 'You did it!'], ['p:hooray', 'Hooray!'], ['p:well', 'Well done!'],
+const LINES = [['name', 'The name'], ['p:name', 'Can you make your name?'], ['p:find', 'Can you find the one that starts with…'], ['p:make', 'Can you make the word…'], ['p:yes', 'Yes!'], ['p:did', 'You did it!'], ['p:hooray', 'Hooray!'], ['p:well', 'Well done!'],
   ...Object.keys(CLIPS).filter(k => k.startsWith('w:')).map(k => [k, k.slice(2)])];
 const ITEMS = [...Object.keys(LETTERS).map(c => ['l:' + c, c]), ...LINES];
 const grown = $('#grown'), msg = $('#msg'), goB = $('#go');

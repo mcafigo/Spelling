@@ -56,5 +56,7 @@ const Voice = (() => {
     }
     return true;
   }
-  return { say, stop, put, drop, all, loadMine, setMade, ready, has: k => mine.has(k), get count() { return mine.size; } };
+  // a line exists as one whole sentence; if you recorded any part of it, it is put together from the parts instead
+  const line = (whole, ...bits) => !CLIPS[whole] || bits.some(b => mine.has(b)) ? bits : [whole];
+  return { say, line, stop, put, drop, all, loadMine, setMade, ready, has: k => mine.has(k), get count() { return mine.size; } };
 })();

@@ -177,7 +177,7 @@ scenes.home = root => {
     if (i === 2) { write(['v', 'a', 'n'], .27, .15, .46, .2); inner('van', .23, .37, .38); }
   });
   root.querySelectorAll('.an').forEach(a => a.remove());
-  for (const [n, h, x] of [['lion', .30, .34], ['elephant', .27, .66]]) { const a = animal(n, H * h, W * x, H * .97); tap(a, () => { again(a, 'hop', 620); Sound.giggle(); burstAt(a, 8, .5); Voice.say('w:' + n); }); root.append(a); }
+  for (const [n, h, x] of [['lion', .30, .34], [pick(Object.keys(SIZE).filter(n => n !== 'lion' && alive(n))), .27, .66]]) { const a = animal(n, H * h, W * x, H * .97); tap(a, () => { again(a, 'hop', 620); poke(n); burstAt(a, 8, .5); Voice.say('w:' + n); }); root.append(a); }
 };
 // ------------------------------------------------------------------- her name
 scenes.name = (root, fresh) => {
@@ -199,10 +199,22 @@ scenes.name = (root, fresh) => {
 };
 // ------------------------------------------------------------------ sound hunt
 // The first letters are the ones she knows, then the ones in her name.
-const order = () => [...new Set([...'va', ...plain(state.name), ...'mslptzfdcbhke'])];
-const TARGET = { v: ['van'], a: ['ant'], m: ['monkey'], s: ['snake'], l: ['lion'], p: ['penguin', 'pig'], t: ['tiger'], z: ['zebra'], f: ['fox'], d: ['dog'], c: ['cat'], b: ['bat', 'bug', 'bunny'], h: ['hen'], k: ['koala'], e: ['elephant'] };
-// other first sounds a child could fairly give a picture, so it is never the wrong answer to them
-const ALSO = { bunny: 'r', bug: 'il', ant: 'bi', hen: 'cb', dog: 'p', cat: 'k', koala: 'cb', giraffe: 'gj', penguin: 'b', monkey: 'ac', van: 'cb' };
+const order = () => [...new Set([...'va', ...plain(state.name), ...'mslptzfdcbhkergnjowiuyq'])];
+const TARGET = {
+  a: ['ant', 'apple'], b: ['bat', 'bug', 'bunny', 'bus', 'bed', 'boat', 'box', 'bear', 'banana'], c: ['cat', 'cow', 'cup'], d: ['dog', 'duck', 'digger'], e: ['elephant', 'egg'],
+  f: ['fox', 'fish'], g: ['goat'], h: ['hen', 'hat', 'helicopter'], i: ['igloo'], j: ['jam', 'jet'], k: ['koala', 'kangaroo', 'key'], l: ['lion', 'log', 'lemon'], m: ['monkey', 'mop', 'map'],
+  n: ['net', 'nest'], o: ['octopus'], p: ['penguin', 'pig', 'pan', 'pen'], q: ['queen'], r: ['rat', 'robot', 'rocket'], s: ['snake', 'sun', 'sock'], t: ['tiger', 'tent', 'tub'], u: ['umbrella'],
+  v: ['van', 'vase'], w: ['web', 'wombat'], y: ['yak'], z: ['zebra'],
+}; // giraffe, train, tractor and drum start with trickier sounds, so they only ever appear as other choices
+// other first sounds a child could fairly give a picture (mug for cup, plane for jet), so it is never the wrong answer to them
+const ALSO = {
+  bunny: 'r', bug: 'il', ant: 'bi', hen: 'cb', dog: 'p', cat: 'k', koala: 'cb', giraffe: 'gj', penguin: 'b', monkey: 'ac', van: 'cb', cow: 'kmb', cup: 'kmt', digger: 'bet', boat: 'sy', jet: 'pa', helicopter: 'c',
+  rocket: 's', jam: 'sr', pan: 'f', box: 'cp', web: 'sc', log: 'wt', net: 'b', pen: 'b', tub: 'b', umbrella: 'b', nest: 'be', lemon: 'f', vase: 'f', mop: 'b', fish: 'cn', goat: 'b', yak: 'bc', rat: 'm', bear: 't', octopus: 's',
+  wombat: 'b', kangaroo: 'crw', key: 'cg', queen: 'cklpe', train: 'cj', tractor: 'cj', drum: 'j', igloo: 'hs', egg: 'c',
+};
+const THINGS = 'van apple bus bed boat box banana cup digger egg hat helicopter igloo jam jet key log lemon mop map net nest pan pen robot rocket sun sock tent tub umbrella vase web train tractor drum'.split(' ');
+const alive = n => !THINGS.includes(n), VEHICLES = ['van', 'bus', 'jet', 'train', 'digger', 'tractor', 'helicopter', 'boat'];
+const poke = n => alive(n) ? Sound.giggle() : Sound.pop();
 const starts = (n, c) => n[0] === c || (ALSO[n] || '').includes(c);
 let hunted = '';
 const known = () => order().filter(c => TARGET[c]).slice(0, 3 + (state.found / 3 | 0));
@@ -214,7 +226,7 @@ scenes.hunt = (root, fresh, keep) => {
   scenes.hunt.keep = { c, right, names };
   const w = Math.min(W * .3, H * .56), sign = put(el('div', 'ring sign'), W * .115, H * .06, w, w * 1.16), f = el('div', 'face'); f.style.background = 'radial-gradient(circle at 40% 25%,#fff,#ffe3a3 85%)'; sign.append(f, pic('ring'));
   const L = lay([c], w * .27, w * .2, w * .46, w * .42); const big = at(glyph(c), L.xs[0], L.base, L.s, true); sign.append(big); root.append(sign);
-  const ask = () => { again(big, 'boing', 560); return Voice.say('p:find', 'l:' + c); };
+  const prompt = ['p:find', 60, 'l:' + c], ask = () => { again(big, 'boing', 560); return Voice.say(...prompt); };
   tap(sign, () => { Sound.tap(); ask(); });
   sayButton(root, () => { Sound.tap(); ask(); }, `left:${W * .115 + w * .76}px;top:${H * .06 + w * .62}px`);
   const spots = total === 3 ? [[.64, .56, .44], [.34, .965, .45], [.80, .965, .47]] : [[.555, .53, .43], [.83, .54, .42], [.36, .965, .43], [.72, .965, .45]];
@@ -222,18 +234,18 @@ scenes.hunt = (root, fresh, keep) => {
   spots.forEach(s => { if (s[1] < .8) s[1] = .5 + (s[1] - .47) * Math.max(1, W / H / 1.6); });
   let over = false, wrong = 0;
   const all = names.map((n, i) => {
-    let [x, y, h] = spots[i]; const [aw, ah] = SIZE[n]; h = Math.min(H * h * (n === 'giraffe' ? 1.12 : n === 'van' ? .82 : 1), W * .25 * ah / aw);
+    let [x, y, h] = spots[i]; const [aw, ah] = SIZE[n]; h = Math.min(H * h * (n === 'giraffe' ? 1.12 : VEHICLES.includes(n) ? .82 : alive(n) ? 1 : .88), W * .25 * ah / aw);
     const a = animal(n, h, W * x, H * y); a.classList.add('in'); a.style.animationDelay = i * .12 + 's'; a.style.zIndex = y > .8 ? 4 : 2; root.append(a); setTimeout(() => { a.classList.remove('in'); a.style.animationDelay = ''; }, 1100);
     tap(a, async () => {
       if (over) { again(a, 'hop', 620); return; }
       if (n === right) {
         over = true; clearTimeout(idleT); all.forEach(o => o.classList.remove('look')); a.classList.add('yay'); a.style.zIndex = 6; Sound.whoosh(); burstAt(a, 40); state.found++; save(); const r = run;
-        await Voice.say('l:' + c, 80, 'w:' + n, 200, pick(['p:yes', 'p:hooray', 'p:did', 'p:well'])); if (r !== run) return;
+        await Voice.say('l:' + c, 120, 'w:' + n, 200, pick(['p:yes', 'p:hooray', 'p:did', 'p:well'])); if (r !== run) return;
         later(() => show('hunt'), 1100);
       } else {
         wrong++; again(a, 'no', 520); Sound.off(); idle(ask);
         if (wrong > 1) all.find(o => o.n === right).classList.add('look'); // help after two tries
-        Voice.say('w:' + n, 350, 'p:find', 'l:' + c);
+        Voice.say(...Voice.line('t:' + n, 'w:' + n), 350, ...prompt);
       }
     });
     return a;
@@ -241,32 +253,34 @@ scenes.hunt = (root, fresh, keep) => {
   if (fresh) { later(ask, 700); idle(ask); }
 };
 // ---------------------------------------------------------------- build a word
-const WORDS = ['van', 'cat', 'pig', 'dog', 'hen', 'fox', 'bat', 'bug'];
+// sounded-out words only; the four-letter ones come last
+const WORDS = 'van cat bus pig sun dog cup hen hat fox bed bat jam bug net rat box pan jet log tub map pen mop web tent nest drum'.split(' ');
 scenes.word = (root, fresh, keep) => {
   root.replaceChildren(); homeButton(root);
-  const word = WORDS[state.word % WORDS.length], times = state.done[word] || 0; // gets harder each time round
+  const word = WORDS[state.word % WORDS.length], times = Math.max(state.done[word] || 0, state.word / 8 | 0); // gets harder as more words are made
   const extra = keep?.extra || (times ? shuffle([...'mstlpfdbo'].filter(c => !word.includes(c))).slice(0, times > 2 ? 2 : 1) : []); scenes.word.keep = { extra };
   const gW = Math.min(W * .47, H * .80), gH = gW * 700 / 900, gx = W * .015, gb = H * .90; // the gate
-  const h = word === 'van' ? gW * .80 * SIZE.van[1] / SIZE.van[0] : Math.min(gH * 1.06, gW * .86 * SIZE[word][1] / SIZE[word][0]), a = animal(word, h, gx + gW / 2, gb - gH * .07); root.append(a);
+  const h = VEHICLES.includes(word) ? gW * .80 * SIZE[word][1] / SIZE[word][0] : Math.min(gH * 1.06, gW * .86 * SIZE[word][1] / SIZE[word][0]), lift = alive(word) || ['van', 'bus', 'sun', 'cup', 'web'].includes(word) ? 0 : Math.max(0, Math.min(gH * .46, gH * 1.35 - h, gb - gH * .07 - h - H * .04)), // hold flatter things up, so the gate doesn't hide them
+    a = animal(word, h, gx + gW / 2, gb - gH * .07 - lift); if (lift) a.classList.add('up'); root.append(a);
   const gate = put(el('div', 'gate'), gx, gb - gH, gW, gH); gate.append(pic('gate')); root.append(gate);
-  tap(a, () => { again(a, 'hop', 620); Sound.giggle(); });
+  tap(a, () => { again(a, 'hop', 620); poke(word); });
   const bh = Math.min(H * .50, W * .47 / 1.692 * 1.12), bw = Math.min(W * .485, bh * 1.692 * 1.2), bx = W - bw - W * .012, by = H * .17;
-  const ask = () => { again(ear, 'talk', 2600); return Voice.say('p:make', 'w:' + word); };
+  const ask = () => { again(ear, 'talk', 2600); return Voice.say(...Voice.line('m:' + word, 'p:make', 'w:' + word)); };
   const ear = sayButton(root, () => { Sound.tap(); ask(); }, 'right:calc(var(--u)*3);top:calc(var(--u)*3)');
   new Speller(root, [...word], {
     board: [bx, by, bw, bh], trayTop: H * .715, trayMid: bx + bw / 2, trayMax: bw * 1.02, extra, blank: times > 3, touched: () => idle(ask),
     done: async () => {
-      clearTimeout(idleT); const r = run; state.done[word] = times + 1; state.word++; save();
-      Sound.rise(); gate.classList.add('open'); a.classList.add('out'); await Voice.say('w:' + word, 250); if (r !== run) return;
-      const b = { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight }, k = word === 'van' ? 1.12 : 1.18;
-      put(a, b.x + W * .04, b.y + b.h - b.h * k + H * .05, b.w * k, b.h * k); a.classList.add('yay'); burstAt(a, 50); Sound.whoosh();
-      if (word === 'van') { // friends jump on the roof, then off they go
+      clearTimeout(idleT); const r = run; state.done[word] = (state.done[word] || 0) + 1; state.word++; save();
+      Sound.rise(); gate.classList.add('open'); a.classList.add('out'); if (word !== 'jet') a.classList.remove('up'); await Voice.say('w:' + word, 250); if (r !== run) return;
+      const b = { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight }, rides = word === 'van' || word === 'bus', leaves = rides || word === 'jet', k = leaves ? 1.12 : 1.18;
+      put(a, b.x + W * .04, b.y + b.h - b.h * k + H * .05 + (word === 'jet' ? 0 : lift), b.w * k, b.h * k); a.classList.add('yay'); burstAt(a, 50); Sound.whoosh();
+      if (rides) { // friends jump on the roof, then off they go
         a.classList.remove('yay'); const vw = b.w * k, vh = b.h * k;
-        [['giraffe', .30, 1.02], ['lion', .50, .78], ['monkey', .74, .72]].forEach(([n, x, hh], i) => { const p = pic('a-' + n), ph = vh * hh; p.className = 'rider'; p.style.cssText = `height:${ph}px;width:${ph * SIZE[n][0] / SIZE[n][1]}px;left:${x * vw}px;top:${-vh * (n === 'giraffe' ? .50 : .36)}px;transform:translateX(-50%);z-index:0`; a.prepend(p); p.animate([{ opacity: 0, translate: `0 ${-H * .3}px` }, { opacity: 1, translate: '0 0' }], { duration: 450, delay: 150 + i * 200, easing: 'cubic-bezier(.4,0,.6,1.4)', fill: 'backwards' }); later(Sound.pop, 550 + i * 200); });
+        [['giraffe', .30, 1.02], ['lion', .50, .78], ['monkey', .74, .72]].forEach(([n, x, hh], i) => { const p = pic('a-' + n), ph = vh * hh * (word === 'bus' ? .72 : 1); p.className = 'rider'; p.style.cssText = `height:${ph}px;width:${ph * SIZE[n][0] / SIZE[n][1]}px;left:${x * vw}px;top:${word === 'bus' ? .06 * vh - ph * .66 : -vh * (n === 'giraffe' ? .50 : .36)}px;transform:translateX(-50%);z-index:0`; a.prepend(p); p.animate([{ opacity: 0, translate: `0 ${-H * .3}px` }, { opacity: 1, translate: '0 0' }], { duration: 450, delay: 150 + i * 200, easing: 'cubic-bezier(.4,0,.6,1.4)', fill: 'backwards' }); later(Sound.pop, 550 + i * 200); });
       }
-      await Voice.say(pick(['p:yes', 'p:hooray', 'p:did', 'p:well']), word === 'van' ? 1100 : 900); if (r !== run) return;
-      if (word === 'van') { Sound.jingle(); a.classList.add('drive'); void a.offsetWidth; a.style.left = -a.offsetWidth * 1.4 + 'px'; }
-      later(() => show('word'), word === 'van' ? 2500 : 1100);
+      await Voice.say(pick(['p:yes', 'p:hooray', 'p:did', 'p:well']), leaves ? 1100 : 900); if (r !== run) return;
+      if (leaves) { Sound.jingle(); a.classList.remove('yay'); a.classList.add('drive'); void a.offsetWidth; a.style.left = -a.offsetWidth * 1.4 + 'px'; if (word === 'jet') a.style.top = -a.offsetHeight * .6 + 'px'; }
+      later(() => show('word'), leaves ? 2500 : 1100);
     },
   });
   if (fresh) { later(ask, 700); idle(ask); }
