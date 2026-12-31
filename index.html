@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zoo letters</title>
+<meta name="claude:search" content="Zoo letters is a gentle first letters and words game for small children. Drag chunky 3D letters to put a name on a zoo sign, listen for a sound and tap the animal that starts with it, or spell a short word to open a gate and let an animal out. A grown-ups' page lets you type the name and record the letter sounds in your own voice. Furry 3D animals in a sunny meadow, no losing, no adverts.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#4f9fe0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<div id="stage">
+  <img class="bg" src="bg_meadow.jpg" alt="">
+  <section id="home" class="scene">
+    <button class="sign" data-go="name" aria-label="My name"></button>
+    <button class="sign" data-go="hunt" aria-label="Sound hunt"></button>
+    <button class="sign" data-go="word" aria-label="Build a word"></button>
+    <button id="cog" class="round" aria-label="For grown-ups. Press and hold."></button>
+  </section>
+  <section id="name" class="scene"></section>
+  <section id="hunt" class="scene"></section>
+  <section id="word" class="scene"></section>
+  <canvas id="fx"></canvas>
+  <div id="wipe"></div>
+  <div id="start">
+    <img class="bg" src="bg_meadow.jpg" alt="">
+    <button id="play" aria-label="Play"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M34 22Q34 14 42 18L82 44Q90 50 82 56L42 82Q34 86 34 78Z" fill="#fff"/></svg></button>
+    <div id="bar"><i></i></div>
+  </div>
+</div>
+
+<div id="grown" hidden>
+  <div class="sheet">
+    <header><h1>For grown-ups</h1><button id="done" class="main">Done</button></header>
+    <p id="hello" hidden>Welcome. Type a name to spell, then record the letter sounds now or later.</p>
+    <label for="nm">Name to spell</label>
+    <input id="nm" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="14">
+    <p class="note" id="nmnote">The name and your recordings stay on this device.</p>
+
+    <h2>Sounds in your voice</h2>
+    <p class="note">Until you record a sound, a computer voice stands in for it.</p>
+    <div id="rec">
+      <div id="big"></div>
+      <div id="how"><b id="what"></b><span id="tip"></span></div>
+      <div id="btns"><button id="go" class="main">Record</button><button id="hear">Play</button><button id="wipeit">Delete</button><button id="nxt">Next</button></div>
+    </div>
+    <p id="msg" role="status"></p>
+    <h3>Letters</h3><div class="grid" id="gl"></div>
+    <h3>Words and lines, if you like</h3><div class="grid wide" id="gw"></div>
+
+    <h2>Copy your recordings to another device</h2>
+    <p class="note">Save them to a file here, send yourself the file, then open it on the other device. The file holds your voice, so don't upload it with the game.</p>
+    <div class="row"><button id="save">Save to a file</button><button id="load">Open a file</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+
+    <h2>Game</h2>
+    <label class="chk"><input id="mus" type="checkbox"> Background music</label>
+    <div class="row"><button id="easy">Start from the easiest again</button></div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="sound.js"></script>
+<script src="voice.js"></script>
+<script src="game.js"></script>
+<script src="grown.js"></script>
+</body>
+</html>
